@@ -1,10 +1,5 @@
-import crypto from "node:crypto";
 import { prisma } from "@trade-copier/db";
 import type { LicenseStatus, FollowerConfig } from "@trade-copier/shared";
-
-export function generateLicenseKey(): string {
-  return crypto.randomBytes(24).toString("base64url");
-}
 
 /** A license's raw `status` column can be `active`, but the underlying subscription may
     have since expired - this combines both into the single status the Follower EA sees. */
