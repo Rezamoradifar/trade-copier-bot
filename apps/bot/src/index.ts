@@ -14,8 +14,11 @@ async function main() {
     bot.stop("SIGTERM");
   });
 
+  // bot.launch() only resolves once the bot stops (it awaits the polling
+  // lifecycle) - log before calling it, not after.
+  console.log("[bot] launching...");
   await bot.launch();
-  console.log("[bot] launched");
+  console.log("[bot] stopped");
 }
 
 main().catch((err) => {
