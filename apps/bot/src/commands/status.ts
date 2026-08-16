@@ -1,7 +1,7 @@
 import type { Telegraf } from "telegraf";
 import { prisma } from "@trade-copier/db";
 
-import { formatDate, daysRemaining } from "../lib/format";
+import { formatDate, daysRemaining, escapeMarkdown } from "../lib/format";
 
 export function registerStatusCommand(bot: Telegraf) {
   bot.command("status", async (ctx) => {
@@ -22,10 +22,10 @@ export function registerStatusCommand(bot: Telegraf) {
 
     const lines = user.subscriptions.map((sub) => {
       const accounts = sub.licenses
-        .map((l) => `  • ${l.accountNumber ?? "هنوز وصل نشده"} (${l.status})`)
+        .map((l) => `  • ${escapeMarkdown(l.accountNumber ?? "هنوز وصل نشده")} (${l.status})`)
         .join("\n");
       return [
-        `*${sub.plan.name}* — ${sub.status}`,
+        `*${escapeMarkdown(sub.plan.name)}* — ${sub.status}`,
         `انقضا: ${formatDate(sub.expiresAt)} (${daysRemaining(sub.expiresAt)} روز مانده)`,
         accounts || "  • هیچ حساب فالوئری وصل نشده",
       ].join("\n");

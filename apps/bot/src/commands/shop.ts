@@ -4,7 +4,7 @@ import { prisma } from "@trade-copier/db";
 import { upsertUserFromTelegram } from "../lib/users";
 import { createShopInvoice } from "../lib/invoices";
 import { sendInvoiceMessage } from "../lib/invoiceMessage";
-import { formatUsd } from "../lib/format";
+import { formatUsd, escapeMarkdown } from "../lib/format";
 
 export function registerShopCommands(bot: Telegraf) {
   bot.command("shop", async (ctx) => {
@@ -42,7 +42,7 @@ export function registerShopCommands(bot: Telegraf) {
       return;
     }
 
-    await ctx.replyWithMarkdown(`*${product.name}*\n${product.description}`);
+    await ctx.replyWithMarkdown(`*${escapeMarkdown(product.name)}*\n${escapeMarkdown(product.description)}`);
     await sendInvoiceMessage(ctx, invoice);
   });
 }

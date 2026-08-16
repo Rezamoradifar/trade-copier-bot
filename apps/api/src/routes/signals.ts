@@ -62,8 +62,12 @@ export async function signalsRoutes(app: FastifyInstance) {
     const licenseKey = request.headers["x-license-key"];
     const accountNumber = request.headers["x-account-number"];
 
-    if (typeof licenseKey !== "string" || typeof accountNumber !== "string" || !accountNumber) {
-      return reply.code(400).send({ error: "missing x-license-key or x-account-number" });
+    if (
+      typeof licenseKey !== "string" ||
+      typeof accountNumber !== "string" ||
+      !/^\d{1,20}$/.test(accountNumber)
+    ) {
+      return reply.code(400).send({ error: "missing/invalid x-license-key or x-account-number" });
     }
 
     const license = await findLicenseByKey(licenseKey);

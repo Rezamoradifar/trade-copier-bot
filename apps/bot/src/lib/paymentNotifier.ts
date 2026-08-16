@@ -1,11 +1,13 @@
 import type { Telegraf } from "telegraf";
 import { prisma } from "@trade-copier/db";
 
+import { escapeMarkdown } from "./format";
+
 const POLL_INTERVAL_MS = 15_000;
 
 function formatLicenseMessage(planName: string, licenseKey: string): string {
   return [
-    `✅ پرداخت تأیید شد — پلن *${planName}* شما فعال شد.`,
+    `✅ پرداخت تأیید شد — پلن *${escapeMarkdown(planName)}* شما فعال شد.`,
     "",
     "کلید لایسنس شما:",
     `\`${licenseKey}\``,
@@ -43,7 +45,7 @@ export function startPaymentNotifier(bot: Telegraf) {
             const license = payment.subscription?.licenses[0];
             const message = license
               ? formatLicenseMessage(payment.plan.name, license.key)
-              : `✅ پرداخت پلن *${payment.plan.name}* تأیید شد، ولی لایسنسی پیدا نشد - با پشتیبانی تماس بگیرید.`;
+              : `✅ پرداخت پلن *${escapeMarkdown(payment.plan.name)}* تأیید شد، ولی لایسنسی پیدا نشد - با پشتیبانی تماس بگیرید.`;
             await bot.telegram.sendMessage(payment.user.telegramId, message, { parse_mode: "Markdown" });
           } else if (payment.kind === "shop_order" && payment.product && payment.order) {
             await fulfillOrder(bot, payment.user.telegramId, payment.product, payment.order.id);
@@ -70,24 +72,25 @@ async function fulfillOrder(
   product: { id: string; name: string; deliveryType: string; deliveryChannelId: string | null; deliveryContent: string | null },
   orderId: string,
 ) {
+  const productName = escapeMarkdown(product.name);
   try {
     if (product.deliveryType === "channel_invite" && product.deliveryChannelId) {
       const invite = await bot.telegram.createChatInviteLink(product.deliveryChannelId, { member_limit: 1 });
       await bot.telegram.sendMessage(
         telegramId,
-        `✅ پرداخت *${product.name}* تأیید شد.\n\nلینک دعوت اختصاصی شما (فقط یک بار قابل استفاده):\n${invite.invite_link}`,
+        `✅ پرداخت *${productName}* تأیید شد.\n\nلینک دعوت اختصاصی شما (فقط یک بار قابل استفاده):\n\`${invite.invite_link}\``,
         { parse_mode: "Markdown" },
       );
     } else if (product.deliveryType === "digital_content" && product.deliveryContent) {
       await bot.telegram.sendMessage(
         telegramId,
-        `✅ پرداخت *${product.name}* تأیید شد.\n\n${product.deliveryContent}`,
+        `✅ پرداخت *${productName}* تأیید شد.\n\n${escapeMarkdown(product.deliveryContent)}`,
         { parse_mode: "Markdown" },
       );
     } else {
       await bot.telegram.sendMessage(
         telegramId,
-        `✅ پرداخت *${product.name}* تأیید شد، ولی تحویل خودکار پیکربندی نشده - با پشتیبانی تماس بگیرید.`,
+        `✅ پرداخت *${productName}* تأیید شد، ولی تحویل خودکار پیکربندی نشده - با پشتیبانی تماس بگیرید.`,
         { parse_mode: "Markdown" },
       );
       await prisma.order.update({ where: { id: orderId }, data: { status: "failed" } });
