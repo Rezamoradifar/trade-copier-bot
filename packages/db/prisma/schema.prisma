@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  telegramId String   @unique
+  username   String?
+  isAdmin    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  subscriptions Subscription[]
+  payments      Payment[]
+}
+
+model Plan {
+  id                 String  @id
+  name               String
+  priceUsdt          Float
+  durationDays       Int
+  maxFollowerAccounts Int
+  active             Boolean @default(true)
+
+  subscriptions Subscription[]
+  payments      Payment[]
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  expired
+  cancelled
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  userId    String
+  planId    String
+  status    SubscriptionStatus @default(pending)
+  startedAt DateTime?
+  expiresAt DateTime?
+  createdAt DateTime           @default(now())
+
+  user     User      @relation(fields: [userId], references: [id])
+  plan     Plan      @relation(fields: [planId], references: [id])
+  licenses License[]
+  payments Payment[]
+
+  @@index([userId])
+}
+
+enum PaymentStatus {
+  pending
+  confirmed
+  expired
+}
+
+/// One invoice per attempted purchase. `requiredAmount` is the base plan price plus a
+/// small unique fractional offset, used to disambiguate which invoice a shared-address
+/// deposit belongs to (see apps/api's payment watcher).
+model Payment {
+  id              String        @id @default(cuid())
+  userId          String
+  planId          String
+  subscriptionId  String?
+  requiredAmount  Decimal       @db.Decimal(18, 6)
+  depositAddress  String
+  status          PaymentStatus @default(pending)
+  txHash          String?
+  confirmedAt     DateTime?
+  expiresAt       DateTime
+  createdAt       DateTime      @default(now())
+
+  user         User          @relation(fields: [userId], references: [id])
+  plan         Plan          @relation(fields: [planId], references: [id])
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+
+  @@index([status])
+  @@index([requiredAmount])
+}
+
+enum LicenseStatus {
+  active
+  expired
+  revoked
+}
+
+model License {
+  id             String        @id @default(cuid())
+  subscriptionId String
+  key            String        @unique
+  accountNumber  String?
+  status         LicenseStatus @default(active)
+  createdAt      DateTime      @default(now())
+
+  subscription      Subscription       @relation(fields: [subscriptionId], references: [id])
+  followerConfig     FollowerConfig?
+  signalDeliveries   SignalDelivery[]
+
+  @@index([accountNumber])
+}
+
+model FollowerConfig {
+  id                  String  @id @default(cuid())
+  licenseId           String  @unique
+  lotSizingMode        String  @default("multiplier")
+  lotSizingValue       Float   @default(1)
+  maxDailyLossPercent Float   @default(5)
+  allowedSymbols       String? // comma-separated, null = all symbols
+  enabled              Boolean @default(true)
+
+  license License @relation(fields: [licenseId], references: [id])
+}
+
+enum SignalAction {
+  open
+  modify
+  close
+}
+
+enum OrderSide {
+  buy
+  sell
+}
+
+model Signal {
+  id           String       @id @default(cuid())
+  masterTicket Int
+  action       SignalAction
+  symbol       String
+  side         OrderSide
+  volume       Float
+  price        Float
+  sl           Float
+  tp           Float
+  comment      String?
+  eaTimestamp  BigInt
+  receivedAt   DateTime     @default(now())
+
+  deliveries SignalDelivery[]
+
+  @@index([receivedAt])
+}
+
+enum SignalDeliveryStatus {
+  filled
+  rejected
+  error
+}
+
+model SignalDelivery {
+  id            String                @id @default(cuid())
+  signalId      String
+  licenseId     String
+  status        SignalDeliveryStatus
+  resultTicket  Int?
+  message       String?
+  createdAt     DateTime              @default(now())
+
+  signal  Signal  @relation(fields: [signalId], references: [id])
+  license License @relation(fields: [licenseId], references: [id])
+
+  @@index([licenseId])
+  @@unique([signalId, licenseId])
+}
