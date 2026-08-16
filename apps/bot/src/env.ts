@@ -18,4 +18,5 @@ export const env = {
   anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5",
   contentDailyLimit: Number(process.env.CONTENT_DAILY_LIMIT ?? 5),
+  referralDiscountPercent: Number(process.env.REFERRAL_DISCOUNT_PERCENT ?? 10),
 };

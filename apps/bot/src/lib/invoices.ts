@@ -17,6 +17,18 @@ async function pickUniqueRequiredAmount(basePrice: number): Promise<number> {
   throw new Error("Could not allocate a unique invoice amount, try again shortly.");
 }
 
+/** A referred user gets REFERRAL_DISCOUNT_PERCENT off their first purchase ever (any
+    kind) - checked fresh each time, never cached, so it can't be reused. */
+async function referralDiscountPercentFor(userId: string): Promise<number> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user?.referredById) return 0;
+
+  const priorConfirmedPurchases = await prisma.payment.count({
+    where: { userId, status: "confirmed" },
+  });
+  return priorConfirmedPurchases === 0 ? env.referralDiscountPercent : 0;
+}
+
 async function createInvoiceRecord(params: {
   userId: string;
   kind: PaymentKind;
@@ -24,7 +36,10 @@ async function createInvoiceRecord(params: {
   productId?: string;
   basePrice: number;
 }) {
-  const requiredAmount = await pickUniqueRequiredAmount(params.basePrice);
+  const discountPercent = await referralDiscountPercentFor(params.userId);
+  const discountedPrice = Math.round(params.basePrice * (1 - discountPercent / 100) * 100) / 100;
+  const requiredAmount = await pickUniqueRequiredAmount(discountedPrice);
+
   return prisma.payment.create({
     data: {
       userId: params.userId,
@@ -32,6 +47,7 @@ async function createInvoiceRecord(params: {
       planId: params.planId,
       productId: params.productId,
       requiredAmount,
+      discountPercent,
       depositAddress: env.depositAddress,
       expiresAt: new Date(Date.now() + env.invoiceExpiryMinutes * 60_000),
     },

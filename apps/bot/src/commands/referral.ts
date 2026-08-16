@@ -2,6 +2,7 @@ import type { Telegraf } from "telegraf";
 import { prisma } from "@trade-copier/db";
 
 import { getBotUsername } from "../lib/botInfo";
+import { env } from "../env";
 
 export function registerReferralCommands(bot: Telegraf) {
   bot.command("invite", async (ctx) => {
@@ -18,6 +19,8 @@ export function registerReferralCommands(bot: Telegraf) {
       [
         "لینک دعوت اختصاصی شما:",
         link,
+        "",
+        `🎁 هر کسی با این لینک عضو بشه، توی اولین خریدش ${env.referralDiscountPercent}٪ تخفیف می‌گیره.`,
         "",
         `تعداد افرادی که با این لینک عضو شدن: ${count}`,
         "برای دیدن رتبه‌بندی، /leaderboard رو بزنید.",

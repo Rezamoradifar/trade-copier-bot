@@ -8,9 +8,14 @@ import { formatUsd } from "./format";
     same QR + exact-amount-matters messaging either way. */
 export async function sendInvoiceMessage(ctx: Context, invoice: Payment) {
   const amountLabel = formatUsd(invoice.requiredAmount.toString());
+  const discountLine =
+    invoice.discountPercent > 0
+      ? [`🎁 ${invoice.discountPercent}٪ تخفیف دعوت روی این خرید اعمال شد.`, ""]
+      : [];
   const caption = [
     "*فاکتور صادر شد*",
     "",
+    ...discountLine,
     `دقیقاً \`${amountLabel}\` USDT (شبکه BEP-20 / BSC) به این آدرس بفرستید:`,
     `\`${invoice.depositAddress}\``,
     "",

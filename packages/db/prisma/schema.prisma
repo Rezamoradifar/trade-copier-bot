@@ -84,6 +84,7 @@ model Payment {
   productId       String?
   subscriptionId  String?
   requiredAmount  Decimal       @db.Decimal(18, 6)
+  discountPercent Int           @default(0)
   depositAddress  String
   status          PaymentStatus @default(pending)
   txHash          String?
