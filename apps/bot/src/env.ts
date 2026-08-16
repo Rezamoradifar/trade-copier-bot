@@ -15,4 +15,7 @@ export const env = {
   depositAddress: process.env.DEPOSIT_ADDRESS ?? "",
   supportContact: process.env.SUPPORT_CONTACT ?? "(set SUPPORT_CONTACT in .env)",
   invoiceExpiryMinutes: Number(process.env.INVOICE_EXPIRY_MINUTES ?? 30),
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
+  anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5",
+  contentDailyLimit: Number(process.env.CONTENT_DAILY_LIMIT ?? 5),
 };
