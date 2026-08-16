@@ -25,12 +25,14 @@ function formatLicenseMessage(planName: string, licenseKey: string): string {
 export function startLicenseNotifier(bot: Telegraf) {
   const timer = setInterval(async () => {
     try {
+      // TODO(Stage E3): also handle kind: "shop_order" confirmations here (fulfillment).
       const confirmed = await prisma.payment.findMany({
-        where: { status: "confirmed", notifiedAt: null },
+        where: { status: "confirmed", notifiedAt: null, kind: "subscription" },
         include: { plan: true, user: true, subscription: { include: { licenses: true } } },
       });
 
       for (const payment of confirmed) {
+        if (!payment.plan) continue;
         const license = payment.subscription?.licenses[0];
         const message = license
           ? formatLicenseMessage(payment.plan.name, license.key)

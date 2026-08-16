@@ -112,8 +112,29 @@ export function createBscscanPaymentWatcher(options: BscscanWatcherOptions): Pay
     const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
     if (!payment || payment.status !== "pending") return;
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { id: payment.planId } });
     const now = new Date();
+
+    if (payment.kind === "shop_order") {
+      if (!payment.productId) {
+        console.error(`[paymentWatcher] shop_order payment ${payment.id} has no productId`);
+        return;
+      }
+      const order = await prisma.order.create({
+        data: { userId: payment.userId, productId: payment.productId, paymentId: payment.id },
+      });
+      await prisma.payment.update({
+        where: { id: payment.id },
+        data: { status: "confirmed", txHash, confirmedAt: now },
+      });
+      void order; // fulfillment (invite link / content delivery) happens in apps/bot's notifier
+      return;
+    }
+
+    if (!payment.planId) {
+      console.error(`[paymentWatcher] subscription payment ${payment.id} has no planId`);
+      return;
+    }
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { id: payment.planId } });
     const expiresAt = new Date(now.getTime() + plan.durationDays * 24 * 60 * 60 * 1000);
 
     const subscription = await prisma.subscription.create({
