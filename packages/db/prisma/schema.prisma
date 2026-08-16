@@ -8,11 +8,12 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(cuid())
-  telegramId String   @unique
-  username   String?
-  isAdmin    Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  id                    String   @id @default(cuid())
+  telegramId            String   @unique
+  username              String?
+  isAdmin               Boolean  @default(false)
+  hasAcceptedDisclaimer Boolean  @default(false)
+  createdAt             DateTime @default(now())
 
   subscriptions Subscription[]
   payments      Payment[]
@@ -73,6 +74,7 @@ model Payment {
   status          PaymentStatus @default(pending)
   txHash          String?
   confirmedAt     DateTime?
+  notifiedAt      DateTime?
   expiresAt       DateTime
   createdAt       DateTime      @default(now())
 
