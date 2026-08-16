@@ -16,18 +16,18 @@ export function registerStatusCommand(bot: Telegraf) {
     });
 
     if (!user || user.subscriptions.length === 0) {
-      await ctx.reply("You have no subscriptions yet. Use /start to pick a plan.");
+      await ctx.reply("هنوز هیچ اشتراکی ندارید. با /start یک پلن انتخاب کنید.");
       return;
     }
 
     const lines = user.subscriptions.map((sub) => {
       const accounts = sub.licenses
-        .map((l) => `  • ${l.accountNumber ?? "not connected yet"} (${l.status})`)
+        .map((l) => `  • ${l.accountNumber ?? "هنوز وصل نشده"} (${l.status})`)
         .join("\n");
       return [
         `*${sub.plan.name}* — ${sub.status}`,
-        `Expires: ${formatDate(sub.expiresAt)} (${daysRemaining(sub.expiresAt)} days left)`,
-        accounts || "  • no follower accounts connected",
+        `انقضا: ${formatDate(sub.expiresAt)} (${daysRemaining(sub.expiresAt)} روز مانده)`,
+        accounts || "  • هیچ حساب فالوئری وصل نشده",
       ].join("\n");
     });
 

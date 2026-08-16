@@ -5,17 +5,17 @@ const POLL_INTERVAL_MS = 15_000;
 
 function formatLicenseMessage(planName: string, licenseKey: string): string {
   return [
-    `✅ Payment confirmed — your *${planName}* plan is active.`,
+    `✅ پرداخت تأیید شد — پلن *${planName}* شما فعال شد.`,
     "",
-    "Your license key:",
+    "کلید لایسنس شما:",
     `\`${licenseKey}\``,
     "",
-    "Setup:",
-    "1. Install FollowerCopier.mq5 on your MT4/5 chart (see the setup guide sent by the admin, or ea/README.md in the project repo).",
-    "2. Paste this key into the EA's LicenseKey input.",
-    "3. The EA binds itself to your account automatically on first connection.",
+    "مراحل نصب:",
+    "۱. فایل FollowerCopier.mq5 رو روی چارت حساب MT4/5 خودتون نصب کنید (راهنمای کامل رو از ادمین بگیرید یا ea/README.md پروژه رو ببینید).",
+    "۲. این کلید رو در ورودی LicenseKey مربوط به EA وارد کنید.",
+    "۳. EA در اولین اتصال، خودش رو به حساب شما متصل می‌کنه.",
     "",
-    "Use /status anytime to check your subscription and connected accounts.",
+    "هر وقت خواستید با /status وضعیت اشتراک و حساب‌های متصل رو ببینید.",
   ].join("\n");
 }
 
@@ -34,7 +34,7 @@ export function startLicenseNotifier(bot: Telegraf) {
         const license = payment.subscription?.licenses[0];
         const message = license
           ? formatLicenseMessage(payment.plan.name, license.key)
-          : `✅ Payment confirmed for *${payment.plan.name}*, but no license was found - contact support.`;
+          : `✅ پرداخت پلن *${payment.plan.name}* تأیید شد، ولی لایسنسی پیدا نشد - با پشتیبانی تماس بگیرید.`;
 
         try {
           await bot.telegram.sendMessage(payment.user.telegramId, message, { parse_mode: "Markdown" });

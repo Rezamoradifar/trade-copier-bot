@@ -3,6 +3,6 @@ import { env } from "../env";
 
 export function registerSupportCommand(bot: Telegraf) {
   bot.command("support", async (ctx) => {
-    await ctx.reply(`Need help? Contact: ${env.supportContact}`);
+    await ctx.reply(`نیاز به کمک دارید؟ تماس: ${env.supportContact}`);
   });
 }

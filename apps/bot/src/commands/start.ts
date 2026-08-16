@@ -7,31 +7,31 @@ import { createInvoice } from "../lib/invoices";
 import { formatUsd } from "../lib/format";
 
 const DISCLAIMER = [
-  "⚠️ *Risk disclosure*",
+  "⚠️ *هشدار ریسک*",
   "",
-  "This bot copies trades from a master account onto your own MT4/5 account. Leveraged " +
-    "forex/CFD trading carries a high risk of loss. Past results are not a promise of " +
-    "future performance, and no profit is guaranteed. Only trade with money you can " +
-    "afford to lose.",
+  "این بات معاملات یک حساب مرجع (Master) رو روی حساب MT4/5 خودتون کپی می‌کنه. معاملات " +
+    "اهرم‌دار فارکس/CFD ریسک بالایی داره و ممکنه سرمایه‌تون رو از دست بدید. عملکرد گذشته " +
+    "تضمینی برای آینده نیست و هیچ سودی تضمین نمی‌شه. فقط با پولی معامله کنید که از دست " +
+    "دادنش براتون قابل تحمل باشه.",
   "",
-  "Tap Accept to continue.",
+  "برای ادامه، دکمهٔ «قبول دارم» رو بزنید.",
 ].join("\n");
 
 async function sendPlanPicker(ctx: Context) {
   const plans = await prisma.plan.findMany({ where: { active: true }, orderBy: { priceUsdt: "asc" } });
   if (plans.length === 0) {
-    await ctx.reply("No plans are configured yet — please check back soon.");
+    await ctx.reply("فعلاً هیچ پلنی تعریف نشده — کمی بعد دوباره امتحان کنید.");
     return;
   }
 
   const buttons = plans.map((plan) =>
     Markup.button.callback(
-      `${plan.name} — ${formatUsd(plan.priceUsdt)} USDT / ${plan.durationDays}d (${plan.maxFollowerAccounts} account${plan.maxFollowerAccounts > 1 ? "s" : ""})`,
+      `${plan.name} — ${formatUsd(plan.priceUsdt)} USDT / ${plan.durationDays} روز (${plan.maxFollowerAccounts} حساب)`,
       `plan:${plan.id}`,
     ),
   );
 
-  await ctx.reply("Choose a plan:", Markup.inlineKeyboard(buttons.map((b) => [b])));
+  await ctx.reply("یک پلن انتخاب کنید:", Markup.inlineKeyboard(buttons.map((b) => [b])));
 }
 
 export function registerStartCommand(bot: Telegraf) {
@@ -41,7 +41,7 @@ export function registerStartCommand(bot: Telegraf) {
     if (!user.hasAcceptedDisclaimer) {
       await ctx.replyWithMarkdown(
         DISCLAIMER,
-        Markup.inlineKeyboard([Markup.button.callback("✅ I Accept the Risk", "accept_disclaimer")]),
+        Markup.inlineKeyboard([Markup.button.callback("✅ قبول دارم", "accept_disclaimer")]),
       );
       return;
     }
@@ -65,7 +65,7 @@ export function registerStartCommand(bot: Telegraf) {
     await ctx.answerCbQuery();
 
     if (!user.hasAcceptedDisclaimer) {
-      await ctx.reply("Please /start again and accept the risk disclosure first.");
+      await ctx.reply("لطفاً دوباره /start رو بزنید و اول هشدار ریسک رو تأیید کنید.");
       return;
     }
 
@@ -74,22 +74,22 @@ export function registerStartCommand(bot: Telegraf) {
       invoice = await createInvoice(user.id, planId);
     } catch (err) {
       console.error("[start] failed to create invoice", err);
-      await ctx.reply("Could not create an invoice right now, please try again in a moment.");
+      await ctx.reply("الان نشد فاکتور بسازیم، چند لحظه دیگه دوباره امتحان کنید.");
       return;
     }
 
     const amountLabel = formatUsd(invoice.requiredAmount.toString());
     const caption = [
-      "*Invoice created*",
+      "*فاکتور صادر شد*",
       "",
-      `Send *exactly* \`${amountLabel}\` USDT (BEP-20 / BSC) to:`,
+      `دقیقاً \`${amountLabel}\` USDT (شبکه BEP-20 / BSC) به این آدرس بفرستید:`,
       `\`${invoice.depositAddress}\``,
       "",
-      "⚠️ The amount must match exactly — it's how your payment is matched automatically. " +
-        "Sending a rounded amount will delay or miss activation.",
+      "⚠️ مبلغ باید دقیقاً همین عدد باشه — چون تشخیص خودکار پرداخت بر اساس همین مبلغ دقیقه. " +
+        "اگه مبلغ رو گرد کنید، فعال‌سازی با تأخیر انجام می‌شه یا اصلاً تشخیص داده نمی‌شه.",
       "",
-      `This invoice expires at ${invoice.expiresAt.toISOString()}.`,
-      "You'll get a message here the moment it's confirmed on-chain.",
+      `این فاکتور تا ${invoice.expiresAt.toISOString()} معتبره.`,
+      "به محض تأیید پرداخت روی زنجیره، همین‌جا بهتون خبر می‌دیم.",
     ].join("\n");
 
     if (invoice.depositAddress) {
@@ -97,7 +97,7 @@ export function registerStartCommand(bot: Telegraf) {
       await ctx.replyWithPhoto({ source: qrBuffer }, { caption, parse_mode: "Markdown" });
     } else {
       await ctx.replyWithMarkdown(
-        caption + "\n\n⚠️ No deposit address is configured yet — contact support.",
+        caption + "\n\n⚠️ آدرس واریز هنوز تنظیم نشده — با پشتیبانی تماس بگیرید.",
       );
     }
   });

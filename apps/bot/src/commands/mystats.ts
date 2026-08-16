@@ -10,7 +10,7 @@ export function registerMystatsCommand(bot: Telegraf) {
 
     const licenseIds = user?.subscriptions.flatMap((s) => s.licenses.map((l) => l.id)) ?? [];
     if (licenseIds.length === 0) {
-      await ctx.reply("No connected accounts yet. Use /start to subscribe, then /status to check setup.");
+      await ctx.reply("هنوز حساب متصلی ندارید. با /start مشترک بشید، بعد با /status وضعیت رو ببینید.");
       return;
     }
 
@@ -22,7 +22,7 @@ export function registerMystatsCommand(bot: Telegraf) {
     });
 
     if (deliveries.length === 0) {
-      await ctx.reply("No copied trades yet.");
+      await ctx.reply("هنوز هیچ معامله‌ای کپی نشده.");
       return;
     }
 
@@ -31,6 +31,6 @@ export function registerMystatsCommand(bot: Telegraf) {
       return `${s.symbol} ${s.side} ${s.action} — ${d.status}${d.resultTicket ? ` (#${d.resultTicket})` : ""}`;
     });
 
-    await ctx.reply(["Recent copied trades:", "", ...lines].join("\n"));
+    await ctx.reply(["آخرین معاملات کپی‌شده:", "", ...lines].join("\n"));
   });
 }

@@ -16,14 +16,14 @@ export function registerAdminCommands(bot: Telegraf) {
     });
 
     if (subs.length === 0) {
-      await ctx.reply("No active subscribers yet.");
+      await ctx.reply("هنوز مشترک فعالی وجود نداره.");
       return;
     }
 
     const lines = subs.map(
-      (s) => `${s.user.username ?? s.user.telegramId} — ${s.plan.name}, expires ${formatDate(s.expiresAt)}`,
+      (s) => `${s.user.username ?? s.user.telegramId} — ${s.plan.name}، انقضا ${formatDate(s.expiresAt)}`,
     );
-    await ctx.reply(["Active subscribers (latest 20):", "", ...lines].join("\n"));
+    await ctx.reply(["مشترکین فعال (۲۰ مورد آخر):", "", ...lines].join("\n"));
   });
 
   bot.command("revoke", async (ctx) => {
@@ -31,18 +31,18 @@ export function registerAdminCommands(bot: Telegraf) {
 
     const key = ctx.message.text.split(" ").slice(1).join(" ").trim();
     if (!key) {
-      await ctx.reply("Usage: /revoke <license key>");
+      await ctx.reply("استفاده: /revoke <کلید لایسنس>");
       return;
     }
 
     const license = await prisma.license.findUnique({ where: { key } });
     if (!license) {
-      await ctx.reply("No license found with that key.");
+      await ctx.reply("لایسنسی با این کلید پیدا نشد.");
       return;
     }
 
     await prisma.license.update({ where: { id: license.id }, data: { status: "revoked" } });
-    await ctx.reply(`License ${license.id} revoked.`);
+    await ctx.reply(`لایسنس ${license.id} لغو شد.`);
   });
 
   bot.command("broadcast", async (ctx) => {
@@ -50,7 +50,7 @@ export function registerAdminCommands(bot: Telegraf) {
 
     const text = ctx.message.text.split(" ").slice(1).join(" ").trim();
     if (!text) {
-      await ctx.reply("Usage: /broadcast <message>");
+      await ctx.reply("استفاده: /broadcast <پیام>");
       return;
     }
 
@@ -65,6 +65,6 @@ export function registerAdminCommands(bot: Telegraf) {
       }
     }
 
-    await ctx.reply(`Broadcast sent to ${sent}/${users.length} users.`);
+    await ctx.reply(`پیام همگانی برای ${sent} از ${users.length} کاربر ارسال شد.`);
   });
 }
