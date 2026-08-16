@@ -1,8 +1,14 @@
 import { buildBot } from "./bot";
 import { startLicenseNotifier } from "./lib/licenseNotifier";
+import { setBotUsername } from "./lib/botInfo";
 
 async function main() {
   const bot = buildBot();
+
+  const me = await bot.telegram.getMe();
+  setBotUsername(me.username);
+  console.log(`[bot] connected as @${me.username}`);
+
   const stopNotifier = startLicenseNotifier(bot);
 
   process.once("SIGINT", () => {

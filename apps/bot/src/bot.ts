@@ -6,6 +6,7 @@ import { registerStatusCommand } from "./commands/status";
 import { registerMystatsCommand } from "./commands/mystats";
 import { registerSupportCommand } from "./commands/support";
 import { registerAdminCommands } from "./commands/admin";
+import { registerReferralCommands } from "./commands/referral";
 
 export function buildBot() {
   const bot = new Telegraf(env.botToken);
@@ -15,6 +16,7 @@ export function buildBot() {
   registerMystatsCommand(bot);
   registerSupportCommand(bot);
   registerAdminCommands(bot);
+  registerReferralCommands(bot);
 
   bot.catch((err, ctx) => {
     console.error(`[bot] unhandled error for update ${ctx.updateType}`, err);

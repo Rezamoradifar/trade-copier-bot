@@ -34,9 +34,17 @@ async function sendPlanPicker(ctx: Context) {
   await ctx.reply("یک پلن انتخاب کنید:", Markup.inlineKeyboard(buttons.map((b) => [b])));
 }
 
+async function resolveReferrerId(startPayload: string | undefined): Promise<string | undefined> {
+  if (!startPayload?.startsWith("ref_")) return undefined;
+  const referrerId = startPayload.slice("ref_".length);
+  const referrer = await prisma.user.findUnique({ where: { id: referrerId } });
+  return referrer?.id;
+}
+
 export function registerStartCommand(bot: Telegraf) {
   bot.start(async (ctx) => {
-    const user = await upsertUserFromTelegram(ctx.from.id, ctx.from.username);
+    const referredById = await resolveReferrerId(ctx.startPayload);
+    const user = await upsertUserFromTelegram(ctx.from.id, ctx.from.username, referredById);
 
     if (!user.hasAcceptedDisclaimer) {
       await ctx.replyWithMarkdown(
