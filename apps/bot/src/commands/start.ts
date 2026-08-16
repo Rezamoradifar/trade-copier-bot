@@ -1,9 +1,9 @@
 import { Markup, Telegraf, type Context } from "telegraf";
-import QRCode from "qrcode";
 import { prisma } from "@trade-copier/db";
 
 import { upsertUserFromTelegram } from "../lib/users";
-import { createInvoice } from "../lib/invoices";
+import { createSubscriptionInvoice } from "../lib/invoices";
+import { sendInvoiceMessage } from "../lib/invoiceMessage";
 import { formatUsd } from "../lib/format";
 
 const DISCLAIMER = [
@@ -79,34 +79,13 @@ export function registerStartCommand(bot: Telegraf) {
 
     let invoice;
     try {
-      invoice = await createInvoice(user.id, planId);
+      invoice = await createSubscriptionInvoice(user.id, planId);
     } catch (err) {
       console.error("[start] failed to create invoice", err);
       await ctx.reply("الان نشد فاکتور بسازیم، چند لحظه دیگه دوباره امتحان کنید.");
       return;
     }
 
-    const amountLabel = formatUsd(invoice.requiredAmount.toString());
-    const caption = [
-      "*فاکتور صادر شد*",
-      "",
-      `دقیقاً \`${amountLabel}\` USDT (شبکه BEP-20 / BSC) به این آدرس بفرستید:`,
-      `\`${invoice.depositAddress}\``,
-      "",
-      "⚠️ مبلغ باید دقیقاً همین عدد باشه — چون تشخیص خودکار پرداخت بر اساس همین مبلغ دقیقه. " +
-        "اگه مبلغ رو گرد کنید، فعال‌سازی با تأخیر انجام می‌شه یا اصلاً تشخیص داده نمی‌شه.",
-      "",
-      `این فاکتور تا ${invoice.expiresAt.toISOString()} معتبره.`,
-      "به محض تأیید پرداخت روی زنجیره، همین‌جا بهتون خبر می‌دیم.",
-    ].join("\n");
-
-    if (invoice.depositAddress) {
-      const qrBuffer = await QRCode.toBuffer(invoice.depositAddress, { margin: 1, width: 320 });
-      await ctx.replyWithPhoto({ source: qrBuffer }, { caption, parse_mode: "Markdown" });
-    } else {
-      await ctx.replyWithMarkdown(
-        caption + "\n\n⚠️ آدرس واریز هنوز تنظیم نشده — با پشتیبانی تماس بگیرید.",
-      );
-    }
+    await sendInvoiceMessage(ctx, invoice);
   });
 }

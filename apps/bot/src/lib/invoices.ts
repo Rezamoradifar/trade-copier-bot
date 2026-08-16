@@ -1,9 +1,9 @@
-import { prisma } from "@trade-copier/db";
+import { prisma, type PaymentKind } from "@trade-copier/db";
 import { env } from "../env";
 
 const MAX_OFFSET_ATTEMPTS = 25;
 
-/** Picks a requiredAmount = plan price + a small unique fractional offset, so a shared
+/** Picks a requiredAmount = base price + a small unique fractional offset, so a shared
     deposit address can still tell which pending invoice an incoming transfer is for. */
 async function pickUniqueRequiredAmount(basePrice: number): Promise<number> {
   for (let attempt = 0; attempt < MAX_OFFSET_ATTEMPTS; attempt++) {
@@ -17,14 +17,20 @@ async function pickUniqueRequiredAmount(basePrice: number): Promise<number> {
   throw new Error("Could not allocate a unique invoice amount, try again shortly.");
 }
 
-export async function createInvoice(userId: string, planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
-  const requiredAmount = await pickUniqueRequiredAmount(plan.priceUsdt);
-
+async function createInvoiceRecord(params: {
+  userId: string;
+  kind: PaymentKind;
+  planId?: string;
+  productId?: string;
+  basePrice: number;
+}) {
+  const requiredAmount = await pickUniqueRequiredAmount(params.basePrice);
   return prisma.payment.create({
     data: {
-      userId,
-      planId,
+      userId: params.userId,
+      kind: params.kind,
+      planId: params.planId,
+      productId: params.productId,
       requiredAmount,
       depositAddress: env.depositAddress,
       expiresAt: new Date(Date.now() + env.invoiceExpiryMinutes * 60_000),
@@ -32,9 +38,12 @@ export async function createInvoice(userId: string, planId: string) {
   });
 }
 
-export async function getInvoice(paymentId: string) {
-  return prisma.payment.findUnique({
-    where: { id: paymentId },
-    include: { plan: true, subscription: { include: { licenses: true } } },
-  });
+export async function createSubscriptionInvoice(userId: string, planId: string) {
+  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  return createInvoiceRecord({ userId, kind: "subscription", planId, basePrice: plan.priceUsdt });
+}
+
+export async function createShopInvoice(userId: string, productId: string) {
+  const product = await prisma.product.findUniqueOrThrow({ where: { id: productId } });
+  return createInvoiceRecord({ userId, kind: "shop_order", productId, basePrice: product.priceUsdt });
 }

@@ -1,5 +1,5 @@
 import { buildBot } from "./bot";
-import { startLicenseNotifier } from "./lib/licenseNotifier";
+import { startPaymentNotifier } from "./lib/paymentNotifier";
 import { setBotUsername } from "./lib/botInfo";
 
 async function main() {
@@ -9,7 +9,7 @@ async function main() {
   setBotUsername(me.username);
   console.log(`[bot] connected as @${me.username}`);
 
-  const stopNotifier = startLicenseNotifier(bot);
+  const stopNotifier = startPaymentNotifier(bot);
 
   process.once("SIGINT", () => {
     stopNotifier();
