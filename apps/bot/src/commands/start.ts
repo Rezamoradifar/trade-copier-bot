@@ -5,6 +5,7 @@ import { upsertUserFromTelegram } from "../lib/users";
 import { createSubscriptionInvoice } from "../lib/invoices";
 import { sendInvoiceMessage } from "../lib/invoiceMessage";
 import { formatUsd } from "../lib/format";
+import { env } from "../env";
 
 const DISCLAIMER = [
   "⚠️ *هشدار ریسک*",
@@ -32,6 +33,9 @@ async function sendPlanPicker(ctx: Context) {
   );
 
   await ctx.reply("یک پلن انتخاب کنید:", Markup.inlineKeyboard(buttons.map((b) => [b])));
+  await ctx.reply(
+    `🎁 راستی، با /invite لینک دعوت اختصاصی خودتون رو بگیرید — هر کی باهاش بیاد، اولین خریدش ${env.referralDiscountPercent}٪ تخفیف می‌گیره.`,
+  );
 }
 
 async function resolveReferrerId(startPayload: string | undefined): Promise<string | undefined> {
